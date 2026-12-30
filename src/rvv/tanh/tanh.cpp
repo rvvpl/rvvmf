@@ -4,7 +4,7 @@
  * Nizhny Novgorod and its affiliates. All rights reserved.
  * 
  * Copyright 2025-2026 The RVVMF Authors 
- *                     (Valentin Volokitin)
+ *                     (Valentin Volokitin, Elena Panova)
  *
  * Distributed under the BSD 4-Clause License
  * (See file LICENSE in the root directory of this 
@@ -58,26 +58,16 @@ vfloat64m1_t __riscv_vtanh_f64m1(vfloat64m1_t x, size_t avl) {
     vuint64m1_t ix = __riscv_vand_vx_u64m1(
                  __riscv_vreinterpret_v_f64m1_u64m1(x), 0x7fffffffffffffff, vl);
     
-    vfloat64m1_t ax = __riscv_vfmul_vf_f64m1(__riscv_vreinterpret_v_u64m1_f64m1(ix), 8.0, vl); 
+    ix = __riscv_vminu_vx_u64m1(ix, 0x4034000000000000, vl);
+    vfloat64m1_t ax = __riscv_vreinterpret_v_u64m1_f64m1(ix);
     
-    vuint64m1_t index = __riscv_vfcvt_rtz_xu_f_v_u64m1(ax, vl);
+    vfloat64m1_t indexf = __riscv_vfadd_vf_f64m1(ax, 0x1p49, vl);
+    vfloat64m1_t y = __riscv_vfsub_vv_f64m1(ax, __riscv_vfsub_vf_f64m1(indexf, 0x1p49, vl), vl);
+    vuint64m1_t index = __riscv_vreinterpret_v_f64m1_u64m1(indexf);
     
-    vbool64_t mask = __riscv_vmsltu_vx_u64m1_b64(ix, 0x3fc0000000000000, vl);
-    index = __riscv_vmerge_vxm_u64m1(index, 0, mask, vl);
-     
+    vuint64m1_t index_y = __riscv_vand_vx_u64m1(index, 0xf8, vl);
+    vuint64m1_t index_z = __riscv_vsll_vx_u64m1(__riscv_vand_vx_u64m1(index, 0x7, vl), 3, vl);
     
-    mask = __riscv_vmsgtu_vx_u64m1_b64(ix, 0x4034000000000000, vl);
-    vfloat64m1_t y = __riscv_vfmerge_vfm_f64m1(__riscv_vreinterpret_v_u64m1_f64m1(ix), 20.0, mask, vl);
-    
-    index = __riscv_vmerge_vxm_u64m1(index, 160, mask, vl);
-    y = __riscv_vfmacc_vf_f64m1(y, -0.125, __riscv_vfcvt_f_xu_v_f64m1(index, vl), vl);
-    
-    vuint64m1_t index_y = __riscv_vsrl_vx_u64m1(index, 3, vl);
-    vuint64m1_t index_z = __riscv_vand_vx_u64m1(index, 0x7, vl);
-    
-    
-    index_y = __riscv_vsll_vx_u64m1(index_y, 3, vl);
-    index_z = __riscv_vsll_vx_u64m1(index_z, 3, vl);
             
     vfloat64m1_t tanhy_hi = __riscv_vloxei64_v_f64m1(tanhyf64_hi, index_y, vl);
     vfloat64m1_t tanhy_lo = __riscv_vloxei64_v_f64m1(tanhyf64_lo, index_y, vl);
@@ -167,27 +157,17 @@ vfloat64m2_t __riscv_vtanh_f64m2(vfloat64m2_t x, size_t avl) {
     vuint64m2_t ix = __riscv_vand_vx_u64m2(
                  __riscv_vreinterpret_v_f64m2_u64m2(x), 0x7fffffffffffffff, vl);
     
-    vfloat64m2_t ax = __riscv_vfmul_vf_f64m2(__riscv_vreinterpret_v_u64m2_f64m2(ix), 8.0, vl); 
+    ix = __riscv_vminu_vx_u64m2(ix, 0x4034000000000000, vl);
+    vfloat64m2_t ax = __riscv_vreinterpret_v_u64m2_f64m2(ix);
     
-    vuint64m2_t index = __riscv_vfcvt_rtz_xu_f_v_u64m2(ax, vl);
+    vfloat64m2_t indexf = __riscv_vfadd_vf_f64m2(ax, 0x1p49, vl);
+    vfloat64m2_t y = __riscv_vfsub_vv_f64m2(ax, __riscv_vfsub_vf_f64m2(indexf, 0x1p49, vl), vl);
+    vuint64m2_t index = __riscv_vreinterpret_v_f64m2_u64m2(indexf);
     
-    vbool32_t mask = __riscv_vmsltu_vx_u64m2_b32(ix, 0x3fc0000000000000, vl);
-    index = __riscv_vmerge_vxm_u64m2(index, 0, mask, vl);
-     
-    
-    mask = __riscv_vmsgtu_vx_u64m2_b32(ix, 0x4034000000000000, vl);
-    vfloat64m2_t y = __riscv_vfmerge_vfm_f64m2(__riscv_vreinterpret_v_u64m2_f64m2(ix), 20.0, mask, vl);
-    
-    index = __riscv_vmerge_vxm_u64m2(index, 160, mask, vl);
-    y = __riscv_vfmacc_vf_f64m2(y, -0.125, __riscv_vfcvt_f_xu_v_f64m2(index, vl), vl);
-    
-    vuint64m2_t index_y = __riscv_vsrl_vx_u64m2(index, 3, vl);
-    vuint64m2_t index_z = __riscv_vand_vx_u64m2(index, 0x7, vl);
+    vuint64m2_t index_y = __riscv_vand_vx_u64m2(index, 0xf8, vl);
+    vuint64m2_t index_z = __riscv_vsll_vx_u64m2(__riscv_vand_vx_u64m2(index, 0x7, vl), 3, vl);
     
     
-    index_y = __riscv_vsll_vx_u64m2(index_y, 3, vl);
-    index_z = __riscv_vsll_vx_u64m2(index_z, 3, vl);
-            
     vfloat64m2_t tanhy_hi = __riscv_vloxei64_v_f64m2(tanhyf64_hi, index_y, vl);
     vfloat64m2_t tanhy_lo = __riscv_vloxei64_v_f64m2(tanhyf64_lo, index_y, vl);
     vfloat64m2_t tanhz_hi = __riscv_vloxei64_v_f64m2(tanhzf64_hi, index_z, vl);
@@ -277,26 +257,16 @@ vfloat64m4_t __riscv_vtanh_f64m4(vfloat64m4_t x, size_t avl) {
     vuint64m4_t ix = __riscv_vand_vx_u64m4(
                  __riscv_vreinterpret_v_f64m4_u64m4(x), 0x7fffffffffffffff, vl);
     
-    vfloat64m4_t ax = __riscv_vfmul_vf_f64m4(__riscv_vreinterpret_v_u64m4_f64m4(ix), 8.0, vl); 
+    ix = __riscv_vminu_vx_u64m4(ix, 0x4034000000000000, vl);
+    vfloat64m4_t ax = __riscv_vreinterpret_v_u64m4_f64m4(ix);
     
-    vuint64m4_t index = __riscv_vfcvt_rtz_xu_f_v_u64m4(ax, vl);
+    vfloat64m4_t indexf = __riscv_vfadd_vf_f64m4(ax, 0x1p49, vl);
+    vfloat64m4_t y = __riscv_vfsub_vv_f64m4(ax, __riscv_vfsub_vf_f64m4(indexf, 0x1p49, vl), vl);
+    vuint64m4_t index = __riscv_vreinterpret_v_f64m4_u64m4(indexf);
     
-    vbool16_t mask = __riscv_vmsltu_vx_u64m4_b16(ix, 0x3fc0000000000000, vl);
-    index = __riscv_vmerge_vxm_u64m4(index, 0, mask, vl);
-     
+    vuint64m4_t index_y = __riscv_vand_vx_u64m4(index, 0xf8, vl);
+    vuint64m4_t index_z = __riscv_vsll_vx_u64m4(__riscv_vand_vx_u64m4(index, 0x7, vl), 3, vl);
     
-    mask = __riscv_vmsgtu_vx_u64m4_b16(ix, 0x4034000000000000, vl);
-    vfloat64m4_t y = __riscv_vfmerge_vfm_f64m4(__riscv_vreinterpret_v_u64m4_f64m4(ix), 20.0, mask, vl);
-    
-    index = __riscv_vmerge_vxm_u64m4(index, 160, mask, vl);
-    y = __riscv_vfmacc_vf_f64m4(y, -0.125, __riscv_vfcvt_f_xu_v_f64m4(index, vl), vl);
-    
-    vuint64m4_t index_y = __riscv_vsrl_vx_u64m4(index, 3, vl);
-    vuint64m4_t index_z = __riscv_vand_vx_u64m4(index, 0x7, vl);
-    
-    
-    index_y = __riscv_vsll_vx_u64m4(index_y, 3, vl);
-    index_z = __riscv_vsll_vx_u64m4(index_z, 3, vl);
             
     vfloat64m4_t tanhy_hi = __riscv_vloxei64_v_f64m4(tanhyf64_hi, index_y, vl);
     vfloat64m4_t tanhy_lo = __riscv_vloxei64_v_f64m4(tanhyf64_lo, index_y, vl);
@@ -383,8 +353,9 @@ vfloat64m4_t __riscv_vtanh_f64m4(vfloat64m4_t x, size_t avl) {
 
 vfloat64m8_t __riscv_vtanh_f64m8(vfloat64m8_t x, size_t avl)
 { 
-    vfloat64m8_t res;
-    size_t vl = __riscv_vsetvl_e64m4(avl);
+    size_t vl = __riscv_vsetvl_e64m8(avl);
+    vfloat64m8_t res = __riscv_vmv_v_v_f64m8(x, vl);
+    vl = __riscv_vsetvl_e64m4(avl);
     vfloat64m4_t x1 = __riscv_vget_v_f64m8_f64m4(x, 0);
     x1 = __riscv_vtanh_f64m4(x1, vl);
     res = __riscv_vset_v_f64m4_f64m8(res, 0, x1);
@@ -403,20 +374,15 @@ vfloat32m1_t __riscv_vtanh_f32m1(vfloat32m1_t x, size_t avl)
     vuint32m1_t ix = __riscv_vand_vx_u32m1(
                  __riscv_vreinterpret_v_f32m1_u32m1(x), 0x7fffffff, vl);
     
-    vfloat32m1_t ax = __riscv_vfmul_vf_f32m1(__riscv_vreinterpret_v_u32m1_f32m1(ix), 2.0f, vl); 
+    ix = __riscv_vminu_vx_u32m1(ix, 0x41180000, vl);
+    vfloat32m1_t ax = __riscv_vreinterpret_v_u32m1_f32m1(ix);
     
-    vuint32m1_t index = __riscv_vfcvt_rtz_xu_f_v_u32m1(ax, vl);
+    vfloat32m1_t indexf = __riscv_vfadd_vf_f32m1(ax, 0x1p22f, vl);
+    vfloat32m1_t y = __riscv_vfsub_vv_f32m1(ax, __riscv_vfsub_vf_f32m1(indexf, 0x1p22f, vl), vl);
+    vuint32m1_t index = __riscv_vreinterpret_v_f32m1_u32m1(indexf);
     
-    vbool32_t mask = __riscv_vmsltu_vx_u32m1_b32(ix, 0x3f000000, vl);
-    index = __riscv_vmerge_vxm_u32m1(index, 0x00000000, mask, vl);
-     
-    mask = __riscv_vmsgtu_vx_u32m1_b32(ix, 0x41180000, vl);
-    vfloat32m1_t y = __riscv_vfmerge_vfm_f32m1(__riscv_vreinterpret_v_u32m1_f32m1(ix), 9.5f, mask, vl);
+    index = __riscv_vsll_vx_u32m1(__riscv_vand_vx_u32m1(index, 0x1f, vl), 2, vl);
     
-    index = __riscv_vmerge_vxm_u32m1(index, 19, mask, vl);
-    y = __riscv_vfmacc_vf_f32m1(y, -0.5f, __riscv_vfcvt_f_xu_v_f32m1(index, vl), vl);
-    
-    index = __riscv_vsll_vx_u32m1(index, 2, vl);
             
     vfloat32m1_t tanhy_hi = __riscv_vloxei32_v_f32m1(tanhyf32_hi, index, vl);
     vfloat32m1_t tanhy_lo = __riscv_vloxei32_v_f32m1(tanhyf32_lo, index, vl);
@@ -484,20 +450,15 @@ vfloat32m2_t __riscv_vtanh_f32m2(vfloat32m2_t x, size_t avl)
     vuint32m2_t ix = __riscv_vand_vx_u32m2(
                  __riscv_vreinterpret_v_f32m2_u32m2(x), 0x7fffffff, vl);
     
-    vfloat32m2_t ax = __riscv_vfmul_vf_f32m2(__riscv_vreinterpret_v_u32m2_f32m2(ix), 2.0f, vl); 
+    ix = __riscv_vminu_vx_u32m2(ix, 0x41180000, vl);
+    vfloat32m2_t ax = __riscv_vreinterpret_v_u32m2_f32m2(ix);
     
-    vuint32m2_t index = __riscv_vfcvt_rtz_xu_f_v_u32m2(ax, vl);
+    vfloat32m2_t indexf = __riscv_vfadd_vf_f32m2(ax, 0x1p22f, vl);
+    vfloat32m2_t y = __riscv_vfsub_vv_f32m2(ax, __riscv_vfsub_vf_f32m2(indexf, 0x1p22f, vl), vl);
+    vuint32m2_t index = __riscv_vreinterpret_v_f32m2_u32m2(indexf);
     
-    vbool16_t mask = __riscv_vmsltu_vx_u32m2_b16(ix, 0x3f000000, vl);
-    index = __riscv_vmerge_vxm_u32m2(index, 0x00000000, mask, vl);
-     
-    mask = __riscv_vmsgtu_vx_u32m2_b16(ix, 0x41180000, vl);
-    vfloat32m2_t y = __riscv_vfmerge_vfm_f32m2(__riscv_vreinterpret_v_u32m2_f32m2(ix), 9.5f, mask, vl);
+    index = __riscv_vsll_vx_u32m2(__riscv_vand_vx_u32m2(index, 0x1f, vl), 2, vl);
     
-    index = __riscv_vmerge_vxm_u32m2(index, 19, mask, vl);
-    y = __riscv_vfmacc_vf_f32m2(y, -0.5f, __riscv_vfcvt_f_xu_v_f32m2(index, vl), vl);
-    
-    index = __riscv_vsll_vx_u32m2(index, 2, vl);
             
     vfloat32m2_t tanhy_hi = __riscv_vloxei32_v_f32m2(tanhyf32_hi, index, vl);
     vfloat32m2_t tanhy_lo = __riscv_vloxei32_v_f32m2(tanhyf32_lo, index, vl);
@@ -565,20 +526,15 @@ vfloat32m4_t __riscv_vtanh_f32m4(vfloat32m4_t x, size_t avl)
     vuint32m4_t ix = __riscv_vand_vx_u32m4(
                  __riscv_vreinterpret_v_f32m4_u32m4(x), 0x7fffffff, vl);
     
-    vfloat32m4_t ax = __riscv_vfmul_vf_f32m4(__riscv_vreinterpret_v_u32m4_f32m4(ix), 2.0f, vl); 
+    ix = __riscv_vminu_vx_u32m4(ix, 0x41180000, vl);
+    vfloat32m4_t ax = __riscv_vreinterpret_v_u32m4_f32m4(ix);
     
-    vuint32m4_t index = __riscv_vfcvt_rtz_xu_f_v_u32m4(ax, vl);
+    vfloat32m4_t indexf = __riscv_vfadd_vf_f32m4(ax, 0x1p22f, vl);
+    vfloat32m4_t y = __riscv_vfsub_vv_f32m4(ax, __riscv_vfsub_vf_f32m4(indexf, 0x1p22f, vl), vl);
+    vuint32m4_t index = __riscv_vreinterpret_v_f32m4_u32m4(indexf);
     
-    vbool8_t mask = __riscv_vmsltu_vx_u32m4_b8(ix, 0x3f000000, vl);
-    index = __riscv_vmerge_vxm_u32m4(index, 0x00000000, mask, vl);
-     
-    mask = __riscv_vmsgtu_vx_u32m4_b8(ix, 0x41180000, vl);
-    vfloat32m4_t y = __riscv_vfmerge_vfm_f32m4(__riscv_vreinterpret_v_u32m4_f32m4(ix), 9.5f, mask, vl);
+    index = __riscv_vsll_vx_u32m4(__riscv_vand_vx_u32m4(index, 0x1f, vl), 2, vl);
     
-    index = __riscv_vmerge_vxm_u32m4(index, 19, mask, vl);
-    y = __riscv_vfmacc_vf_f32m4(y, -0.5f, __riscv_vfcvt_f_xu_v_f32m4(index, vl), vl);
-    
-    index = __riscv_vsll_vx_u32m4(index, 2, vl);
             
     vfloat32m4_t tanhy_hi = __riscv_vloxei32_v_f32m4(tanhyf32_hi, index, vl);
     vfloat32m4_t tanhy_lo = __riscv_vloxei32_v_f32m4(tanhyf32_lo, index, vl);
@@ -642,8 +598,9 @@ vfloat32m4_t __riscv_vtanh_f32m4(vfloat32m4_t x, size_t avl)
 
 vfloat32m8_t __riscv_vtanh_f32m8(vfloat32m8_t x, size_t avl)
 {  
-    vfloat32m8_t res;
-    size_t vl = __riscv_vsetvl_e32m4(avl);
+    size_t vl = __riscv_vsetvl_e32m8(avl);
+    vfloat32m8_t res = __riscv_vmv_v_v_f32m8(x, vl);
+    vl = __riscv_vsetvl_e32m4(avl);
     vfloat32m4_t x1 = __riscv_vget_v_f32m8_f32m4(x, 0);
     x1 = __riscv_vtanh_f32m4(x1, vl);
     res = __riscv_vset_v_f32m4_f32m8(res, 0, x1);
@@ -668,20 +625,15 @@ vfloat16m1_t __riscv_vtanh_f16m1(vfloat16m1_t x, size_t avl)
     vuint16m1_t ix = __riscv_vand_vx_u16m1(
                  __riscv_vreinterpret_v_f16m1_u16m1(x), 0x7fff, vl);
     
-    vfloat16m1_t ax = __riscv_vfmul_vf_f16m1(__riscv_vreinterpret_v_u16m1_f16m1(ix), 4.0f16, vl); 
+    ix = __riscv_vminu_vx_u16m1(ix, 0x44c0, vl);
+    vfloat16m1_t ax = __riscv_vreinterpret_v_u16m1_f16m1(ix);
     
-    vuint16m1_t index = __riscv_vfcvt_rtz_xu_f_v_u16m1(ax, vl);
+    vfloat16m1_t indexf = __riscv_vfadd_vf_f16m1(ax, 0x1p8f16, vl);
+    vfloat16m1_t y = __riscv_vfsub_vv_f16m1(ax, __riscv_vfsub_vf_f16m1(indexf, 0x1p8f16, vl), vl);
+    vuint16m1_t index = __riscv_vreinterpret_v_f16m1_u16m1(indexf);
     
-    vbool16_t mask = __riscv_vmsltu_vx_u16m1_b16(ix, 0x3400, vl);
-    index = __riscv_vmerge_vxm_u16m1(index, 0, mask, vl);
-     
-    mask = __riscv_vmsgtu_vx_u16m1_b16(ix, 0x44c0, vl);
-    vfloat16m1_t y = __riscv_vfmerge_vfm_f16m1(__riscv_vreinterpret_v_u16m1_f16m1(ix), 4.75f16, mask, vl);
+    index = __riscv_vsll_vx_u16m1(__riscv_vand_vx_u16m1(index, 0x1f, vl), 1, vl);
     
-    index = __riscv_vmerge_vxm_u16m1(index, 19, mask, vl);
-    y = __riscv_vfmacc_vf_f16m1(y, -0.25f16, __riscv_vfcvt_f_xu_v_f16m1(index, vl), vl);
-    
-    index = __riscv_vsll_vx_u16m1(index, 1, vl);
             
     vfloat16m1_t tanh_hi = __riscv_vloxei16_v_f16m1(tanhyf16_hi, index, vl);
     vfloat16m1_t tanh_lo = __riscv_vloxei16_v_f16m1(tanhyf16_lo, index, vl);
@@ -745,20 +697,15 @@ vfloat16m2_t __riscv_vtanh_f16m2(vfloat16m2_t x, size_t avl)
     vuint16m2_t ix = __riscv_vand_vx_u16m2(
                  __riscv_vreinterpret_v_f16m2_u16m2(x), 0x7fff, vl);
     
-    vfloat16m2_t ax = __riscv_vfmul_vf_f16m2(__riscv_vreinterpret_v_u16m2_f16m2(ix), 4.0f16, vl); 
+    ix = __riscv_vminu_vx_u16m2(ix, 0x44c0, vl);
+    vfloat16m2_t ax = __riscv_vreinterpret_v_u16m2_f16m2(ix);
     
-    vuint16m2_t index = __riscv_vfcvt_rtz_xu_f_v_u16m2(ax, vl);
+    vfloat16m2_t indexf = __riscv_vfadd_vf_f16m2(ax, 0x1p8f16, vl);
+    vfloat16m2_t y = __riscv_vfsub_vv_f16m2(ax, __riscv_vfsub_vf_f16m2(indexf, 0x1p8f16, vl), vl);
+    vuint16m2_t index = __riscv_vreinterpret_v_f16m2_u16m2(indexf);
     
-    vbool8_t mask = __riscv_vmsltu_vx_u16m2_b8(ix, 0x3400, vl);
-    index = __riscv_vmerge_vxm_u16m2(index, 0, mask, vl);
-     
-    mask = __riscv_vmsgtu_vx_u16m2_b8(ix, 0x44c0, vl);
-    vfloat16m2_t y = __riscv_vfmerge_vfm_f16m2(__riscv_vreinterpret_v_u16m2_f16m2(ix), 4.75f16, mask, vl);
+    index = __riscv_vsll_vx_u16m2(__riscv_vand_vx_u16m2(index, 0x1f, vl), 1, vl);
     
-    index = __riscv_vmerge_vxm_u16m2(index, 19, mask, vl);
-    y = __riscv_vfmacc_vf_f16m2(y, -0.25f16, __riscv_vfcvt_f_xu_v_f16m2(index, vl), vl);
-    
-    index = __riscv_vsll_vx_u16m2(index, 1, vl);
             
     vfloat16m2_t tanh_hi = __riscv_vloxei16_v_f16m2(tanhyf16_hi, index, vl);
     vfloat16m2_t tanh_lo = __riscv_vloxei16_v_f16m2(tanhyf16_lo, index, vl);
@@ -822,20 +769,15 @@ vfloat16m4_t __riscv_vtanh_f16m4(vfloat16m4_t x, size_t avl)
     vuint16m4_t ix = __riscv_vand_vx_u16m4(
                  __riscv_vreinterpret_v_f16m4_u16m4(x), 0x7fff, vl);
     
-    vfloat16m4_t ax = __riscv_vfmul_vf_f16m4(__riscv_vreinterpret_v_u16m4_f16m4(ix), 4.0f16, vl); 
+    ix = __riscv_vminu_vx_u16m4(ix, 0x44c0, vl);
+    vfloat16m4_t ax = __riscv_vreinterpret_v_u16m4_f16m4(ix);
     
-    vuint16m4_t index = __riscv_vfcvt_rtz_xu_f_v_u16m4(ax, vl);
+    vfloat16m4_t indexf = __riscv_vfadd_vf_f16m4(ax, 0x1p8f16, vl);
+    vfloat16m4_t y = __riscv_vfsub_vv_f16m4(ax, __riscv_vfsub_vf_f16m4(indexf, 0x1p8f16, vl), vl);
+    vuint16m4_t index = __riscv_vreinterpret_v_f16m4_u16m4(indexf);
     
-    vbool4_t mask = __riscv_vmsltu_vx_u16m4_b4(ix, 0x3400, vl);
-    index = __riscv_vmerge_vxm_u16m4(index, 0, mask, vl);
-     
-    mask = __riscv_vmsgtu_vx_u16m4_b4(ix, 0x44c0, vl);
-    vfloat16m4_t y = __riscv_vfmerge_vfm_f16m4(__riscv_vreinterpret_v_u16m4_f16m4(ix), 4.75f16, mask, vl);
+    index = __riscv_vsll_vx_u16m4(__riscv_vand_vx_u16m4(index, 0x1f, vl), 1, vl);
     
-    index = __riscv_vmerge_vxm_u16m4(index, 19, mask, vl);
-    y = __riscv_vfmacc_vf_f16m4(y, -0.25f16, __riscv_vfcvt_f_xu_v_f16m4(index, vl), vl);
-    
-    index = __riscv_vsll_vx_u16m4(index, 1, vl);
             
     vfloat16m4_t tanh_hi = __riscv_vloxei16_v_f16m4(tanhyf16_hi, index, vl);
     vfloat16m4_t tanh_lo = __riscv_vloxei16_v_f16m4(tanhyf16_lo, index, vl);
@@ -895,8 +837,9 @@ vfloat16m4_t __riscv_vtanh_f16m4(vfloat16m4_t x, size_t avl)
 
 vfloat16m8_t __riscv_vtanh_f16m8(vfloat16m8_t x, size_t avl)
 {  
-    vfloat16m8_t res;
-    size_t vl = __riscv_vsetvl_e16m4(avl);
+    size_t vl = __riscv_vsetvl_e16m8(avl);
+    vfloat16m8_t res = __riscv_vmv_v_v_f16m8(x, vl);
+    vl = __riscv_vsetvl_e16m4(avl);
     vfloat16m4_t x1 = __riscv_vget_v_f16m8_f16m4(x, 0);
     x1 = __riscv_vtanh_f16m4(x1, vl);
     res = __riscv_vset_v_f16m4_f16m8(res, 0, x1);
